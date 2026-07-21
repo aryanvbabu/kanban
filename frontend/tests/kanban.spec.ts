@@ -1,13 +1,57 @@
 import { expect, test } from "@playwright/test";
 
+const baseBoard = {
+  columns: [
+    { id: "col-backlog", title: "Backlog", cardIds: ["card-1", "card-2"] },
+    { id: "col-review", title: "Review", cardIds: [] },
+  ],
+  cards: {
+    "card-1": {
+      id: "card-1",
+      title: "Playwright seed",
+      details: "Seeded from test fixture.",
+    },
+    "card-2": {
+      id: "card-2",
+      title: "Another card",
+      details: "Second seeded card.",
+    },
+  },
+};
+
+const mockBoardApi = async (page: Parameters<typeof test>[0]["page"]) => {
+  let latestBoard = baseBoard;
+  await page.route("**/api/board", async (route, request) => {
+    if (request.method() === "PUT") {
+      const payload = request.postDataJSON() as typeof baseBoard;
+      latestBoard = payload;
+    }
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify(latestBoard),
+    });
+  });
+};
+
+const login = async (page: Parameters<typeof test>[0]["page"]) => {
+  await page.getByLabel("Username").fill("user");
+  await page.getByLabel("Password").fill("password");
+  await page.getByRole("button", { name: /sign in/i }).click();
+};
+
 test("loads the kanban board", async ({ page }) => {
+  await mockBoardApi(page);
   await page.goto("/");
+  await login(page);
   await expect(page.getByRole("heading", { name: "Kanban Studio" })).toBeVisible();
-  await expect(page.locator('[data-testid^="column-"]')).toHaveCount(5);
+  await expect(page.locator('[data-testid^="column-"]')).toHaveCount(2);
 });
 
 test("adds a card to a column", async ({ page }) => {
+  await mockBoardApi(page);
   await page.goto("/");
+  await login(page);
   const firstColumn = page.locator('[data-testid^="column-"]').first();
   await firstColumn.getByRole("button", { name: /add a card/i }).click();
   await firstColumn.getByPlaceholder("Card title").fill("Playwright card");
@@ -17,7 +61,9 @@ test("adds a card to a column", async ({ page }) => {
 });
 
 test("moves a card between columns", async ({ page }) => {
+  await mockBoardApi(page);
   await page.goto("/");
+  await login(page);
   const card = page.getByTestId("card-card-1");
   const targetColumn = page.getByTestId("column-col-review");
   const cardBox = await card.boundingBox();

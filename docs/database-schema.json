@@ -1,0 +1,65 @@
+{
+  "database": "sqlite",
+  "tables": [
+    {
+      "name": "users",
+      "columns": [
+        { "name": "id", "type": "text", "primary_key": true },
+        { "name": "username", "type": "text", "unique": true, "nullable": false },
+        { "name": "created_at", "type": "text", "nullable": false }
+      ]
+    },
+    {
+      "name": "boards",
+      "columns": [
+        { "name": "id", "type": "text", "primary_key": true },
+        { "name": "user_id", "type": "text", "nullable": false },
+        { "name": "title", "type": "text", "nullable": false },
+        { "name": "created_at", "type": "text", "nullable": false }
+      ],
+      "indexes": [
+        { "columns": ["user_id"], "unique": true }
+      ]
+    },
+    {
+      "name": "columns",
+      "columns": [
+        { "name": "id", "type": "text", "primary_key": true },
+        { "name": "board_id", "type": "text", "nullable": false },
+        { "name": "title", "type": "text", "nullable": false },
+        { "name": "position", "type": "integer", "nullable": false }
+      ],
+      "indexes": [
+        { "columns": ["board_id"] }
+      ]
+    },
+    {
+      "name": "cards",
+      "columns": [
+        { "name": "id", "type": "text", "primary_key": true },
+        { "name": "column_id", "type": "text", "nullable": false },
+        { "name": "title", "type": "text", "nullable": false },
+        { "name": "details", "type": "text", "nullable": false },
+        { "name": "position", "type": "integer", "nullable": false },
+        { "name": "created_at", "type": "text", "nullable": false },
+        { "name": "updated_at", "type": "text", "nullable": false }
+      ],
+      "indexes": [
+        { "columns": ["column_id"] }
+      ]
+    },
+    {
+      "name": "activity",
+      "columns": [
+        { "name": "id", "type": "text", "primary_key": true },
+        { "name": "board_id", "type": "text", "nullable": false },
+        { "name": "event_type", "type": "text", "nullable": false },
+        { "name": "payload", "type": "text", "nullable": false },
+        { "name": "created_at", "type": "text", "nullable": false }
+      ],
+      "indexes": [
+        { "columns": ["board_id"] }
+      ]
+    }
+  ]
+}
